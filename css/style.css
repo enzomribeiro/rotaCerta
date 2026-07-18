@@ -1,17 +1,17 @@
 /* =========================================================
    Rota Certa — Sistema de Design
-   Paleta: fundo #FAFAF7 | tinta #14213D | trilha #2E7D6B | sinal #E8A33D
+   Paleta alinhada à logo oficial: fundo #FAFAF7 | tinta #0A2A44 | trilha #0E6C9E (azul) | sinal #E8A33D (laranja)
    Tipografia: Fraunces (display) + Inter (corpo) + JetBrains Mono (rótulos)
    ========================================================= */
 
 :root {
   --bg: #FAFAF7;
   --bg-alt: #F1F0E9;
-  --ink: #14213D;
+  --ink: #0A2A44;
   --ink-soft: #4B5567;
   --muted: #7A8194;
-  --trail: #2E7D6B;
-  --trail-dark: #1F5B4F;
+  --trail: #0E6C9E;
+  --trail-dark: #0A4C72;
   --signal: #E8A33D;
   --signal-dark: #C2811F;
   --line: #DEDBCF;
@@ -76,13 +76,19 @@ img { max-width: 100%; display: block; }
 }
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--ink);
 }
+.brand img.brand-mark {
+  height: 34px;
+  width: 34px;
+  display: block;
+}
+.brand .brand-text { display: flex; align-items: baseline; gap: 8px; }
 .brand span.dot { color: var(--signal); }
 .brand small {
   font-family: var(--font-mono);
@@ -407,6 +413,7 @@ footer.site-footer {
   gap: 32px;
   margin-bottom: 32px;
 }
+.footer-logo { height: 40px; width: 40px; display: block; margin-bottom: 14px; }
 .footer-grid h4 {
   font-family: var(--font-mono);
   font-size: 0.72rem;

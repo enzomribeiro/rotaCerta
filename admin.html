@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Admin — Rota Certa (uso local)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: var(--bg-alt); }
+  .admin-wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 100px; }
+  .admin-head { margin-bottom: 32px; }
+  .admin-head h1 { font-family: var(--font-display); font-size: 2rem; margin: 0 0 8px; }
+  .admin-head p { color: var(--ink-soft); max-width: 68ch; }
+  .warn {
+    background: #FFF6E5; border: 1px solid #F0D28C; border-radius: 8px;
+    padding: 14px 18px; font-size: 0.9rem; color: #6B4A0E; margin-bottom: 32px;
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; margin-bottom: 24px;
+  }
+  .panel h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 0 0 6px; }
+  .panel .hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 20px; }
+  label { display: block; font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 16px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px;
+    font-family: var(--font-body); font-size: 0.95rem; background: var(--bg); color: var(--ink);
+  }
+  textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .row2 { grid-template-columns: 1fr; } }
+  .repeatable-item {
+    border: 1px dashed var(--line); border-radius: 8px; padding: 16px; margin-top: 14px; position: relative;
+  }
+  .repeatable-item .remove-btn {
+    position: absolute; top: 10px; right: 10px; background: none; border: none;
+    color: var(--muted); cursor: pointer; font-family: var(--font-mono); font-size: 0.75rem;
+  }
+  .repeatable-item .remove-btn:hover { color: #C1443D; }
+  .add-btn {
+    margin-top: 14px; background: none; border: 1px dashed var(--trail); color: var(--trail-dark);
+    border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 0.88rem; cursor: pointer; width: 100%;
+  }
+  .add-btn:hover { background: rgba(46,125,107,0.06); }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  .btn { border: none; }
+  output-area { display: block; }
+  #output, #sitemapSnippet, #cardSnippet {
+    width: 100%; min-height: 220px; font-family: var(--font-mono); font-size: 0.8rem;
+    padding: 16px; border-radius: 8px; border: 1px solid var(--line); background: #12172A; color: #D9E4DD;
+  }
+  .copybar { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 8px; }
+  .copybar h2 { margin: 0; }
+  .copy-btn {
+    background: var(--ink); color: #fff; border: none; border-radius: 6px; padding: 8px 14px;
+    font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--trail-dark); }
+  .status { font-family: var(--font-mono); font-size: 0.78rem; color: var(--trail-dark); margin-left: 10px; }
+</style>
+</head>
+<body>
+<div class="trail-rule"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a href="index.html" class="brand">Rota Certa<span class="dot">.</span><small>painel admin</small></a>
+    <nav class="main-nav" style="display:flex"><a href="index.html">← Voltar ao site</a></nav>
+  </div>
+</header>
+
+<div class="admin-wrap">
+  <div class="admin-head">
+    <h1>Gerador de Artigos</h1>
+    <p>Preencha o formulário, gere o HTML pronto (já com o design do site, SEO on-page e schema.org) e baixe o arquivo. Depois é só colocar na pasta <code>/artigos</code> do seu repositório e fazer commit.</p>
+  </div>
+
+  <div class="warn">
+    <strong>Como isso funciona:</strong> este painel roda inteiramente no seu navegador. Não existe banco de dados nem servidor — ele apenas monta o arquivo HTML final a partir do que você digitar aqui. Nada é enviado pra internet. Este arquivo (<code>admin.html</code>) não precisa ir para o ar publicamente; ele é sua ferramenta de trabalho local.
+  </div>
+
+  <form id="articleForm">
+    <div class="panel">
+      <h2>1. Informações principais</h2>
+      <p class="hint">Usadas na tag &lt;title&gt;, meta description e cabeçalho do artigo — a base do SEO da página.</p>
+
+      <label for="titulo">Título do artigo (H1)</label>
+      <input type="text" id="titulo" placeholder="Os 7 Melhores Cursos de Inglês para Viagem em 2026" required>
+
+      <label for="slug">Slug do arquivo (sem espaços/acentos)</label>
+      <input type="text" id="slug" placeholder="melhores-cursos-ingles-viagem-2026" required>
+
+      <label for="descricao">Meta description (até 160 caracteres)</label>
+      <textarea id="descricao" maxlength="160" placeholder="Comparativo dos melhores cursos de inglês voltados para viagem, com foco em conversação rápida e vocabulário essencial." required></textarea>
+
+      <div class="row2">
+        <div>
+          <label for="categoria">Categoria</label>
+          <select id="categoria">
+            <option>Programação</option>
+            <option>Inglês</option>
+            <option>Carreira</option>
+            <option>Dados</option>
+          </select>
+        </div>
+        <div>
+          <label for="tempoLeitura">Tempo de leitura</label>
+          <input type="text" id="tempoLeitura" placeholder="9 min de leitura" value="9 min de leitura">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Introdução e corpo do texto</h2>
+      <p class="hint">Cada linha em branco vira um novo parágrafo. Use uma linha começando com "## " para criar um subtítulo (H2).</p>
+      <label for="corpo">Texto do artigo</label>
+      <textarea id="corpo" style="min-height:220px" placeholder="Escreva aqui a introdução...
+
+## Como escolher entre as opções
+Texto do parágrafo...
+
+## Outro subtítulo
+Mais texto..."></textarea>
+    </div>
+
+    <div class="panel">
+      <h2>3. Cursos recomendados</h2>
+      <p class="hint">Cada item vira um bloco de destaque com botão. Cole o link de afiliado quando tiver — por enquanto pode deixar em branco (usaremos # como placeholder).</p>
+      <div id="cursosContainer"></div>
+      <button type="button" class="add-btn" id="addCurso">+ Adicionar curso</button>
+    </div>
+
+    <div class="panel">
+      <h2>4. Perguntas frequentes (FAQ)</h2>
+      <p class="hint">Ajuda o Google a mostrar seu artigo com destaque (rich snippet) nos resultados de busca.</p>
+      <div id="faqContainer"></div>
+      <button type="button" class="add-btn" id="addFaq">+ Adicionar pergunta</button>
+    </div>
+
+    <div class="panel">
+      <h2>5. Domínio do site</h2>
+      <p class="hint">Usado para gerar as URLs canônicas. Troque depois se mudar de domínio.</p>
+      <input type="text" id="dominio" value="https://SEUUSUARIO.github.io/rota-certa">
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Gerar artigo</button>
+      <button type="button" id="clearBtn" class="btn btn-ghost">Limpar formulário</button>
+      <span class="status" id="statusMsg"></span>
+    </div>
+  </form>
+
+  <div id="resultBlock" style="display:none">
+    <div class="copybar">
+      <h2 style="font-family:var(--font-display)">HTML do artigo</h2>
+      <div style="display:flex;gap:8px">
+        <button class="copy-btn" id="copyHtml">Copiar HTML</button>
+        <button class="copy-btn" id="downloadHtml">Baixar arquivo .html</button>
+      </div>
+    </div>
+    <textarea id="output" readonly></textarea>
+
+    <div class="copybar">
+      <h2 style="font-family:var(--font-display);font-size:1.1rem">Card para colar em index.html</h2>
+      <button class="copy-btn" id="copyCard">Copiar</button>
+    </div>
+    <textarea id="cardSnippet" readonly style="min-height:120px"></textarea>
+
+    <div class="copybar">
+      <h2 style="font-family:var(--font-display);font-size:1.1rem">Entrada para o sitemap.xml</h2>
+      <button class="copy-btn" id="copySitemap">Copiar</button>
+    </div>
+    <textarea id="sitemapSnippet" readonly style="min-height:100px"></textarea>
+  </div>
+</div>
+
+<script>
+const cursosContainer = document.getElementById('cursosContainer');
+const faqContainer = document.getElementById('faqContainer');
+
+function addCurso(data = {}) {
+  const div = document.createElement('div');
+  div.className = 'repeatable-item curso-item';
+  div.innerHTML = `
+    <button type="button" class="remove-btn">remover ✕</button>
+    <label>Rótulo (ex: "Melhor custo-benefício")</label>
+    <input type="text" class="curso-rank" value="${data.rank || ''}" placeholder="Opção 1 · Melhor para iniciantes">
+    <label>Nome do curso</label>
+    <input type="text" class="curso-nome" value="${data.nome || ''}" placeholder="Nome do curso">
+    <label>Descrição curta</label>
+    <textarea class="curso-desc" style="min-height:70px" placeholder="O que o curso oferece, para quem serve...">${data.desc || ''}</textarea>
+    <label>Link de afiliado (deixe em branco se ainda não tiver)</label>
+    <input type="url" class="curso-link" value="${data.link || ''}" placeholder="https://...">
+  `;
+  div.querySelector('.remove-btn').onclick = () => div.remove();
+  cursosContainer.appendChild(div);
+}
+
+function addFaq(data = {}) {
+  const div = document.createElement('div');
+  div.className = 'repeatable-item faq-item';
+  div.innerHTML = `
+    <button type="button" class="remove-btn">remover ✕</button>
+    <label>Pergunta</label>
+    <input type="text" class="faq-q" value="${data.q || ''}" placeholder="Preciso de experiência prévia?">
+    <label>Resposta</label>
+    <textarea class="faq-a" style="min-height:70px" placeholder="Resposta objetiva...">${data.a || ''}</textarea>
+  `;
+  div.querySelector('.remove-btn').onclick = () => div.remove();
+  faqContainer.appendChild(div);
+}
+
+document.getElementById('addCurso').onclick = () => addCurso();
+document.getElementById('addFaq').onclick = () => addFaq();
+addCurso(); addCurso();
+addFaq(); addFaq();
+
+function escapeHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function paragraphsFromText(text) {
+  const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  return blocks.map(b => {
+    if (b.startsWith('## ')) return `  <h2>${escapeHtml(b.replace('## ','').trim())}</h2>`;
+    return `  <p>${escapeHtml(b)}</p>`;
+  }).join('\n');
+}
+
+document.getElementById('articleForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const titulo = document.getElementById('titulo').value.trim();
+  const slug = document.getElementById('slug').value.trim().replace(/\s+/g,'-');
+  const descricao = document.getElementById('descricao').value.trim();
+  const categoria = document.getElementById('categoria').value;
+  const tempoLeitura = document.getElementById('tempoLeitura').value.trim();
+  const corpo = document.getElementById('corpo').value;
+  const dominio = document.getElementById('dominio').value.trim().replace(/\/$/,'');
+  const hoje = new Date().toISOString().split('T')[0];
+
+  const cursos = [...document.querySelectorAll('.curso-item')].map(el => ({
+    rank: el.querySelector('.curso-rank').value.trim(),
+    nome: el.querySelector('.curso-nome').value.trim(),
+    desc: el.querySelector('.curso-desc').value.trim(),
+    link: el.querySelector('.curso-link').value.trim() || '#'
+  })).filter(c => c.nome);
+
+  const faqs = [...document.querySelectorAll('.faq-item')].map(el => ({
+    q: el.querySelector('.faq-q').value.trim(),
+    a: el.querySelector('.faq-a').value.trim()
+  })).filter(f => f.q && f.a);
+
+  const cursosHtml = cursos.map(c => `
+  <div class="course-box">
+    <span class="rank">${escapeHtml(c.rank)}</span>
+    <h3>${escapeHtml(c.nome)}</h3>
+    <p>${escapeHtml(c.desc)}</p>
+    <a href="${escapeHtml(c.link)}" class="btn btn-signal">Ver curso</a>
+  </div>`).join('\n');
+
+  const faqDl = faqs.map(f => `    <dt>${escapeHtml(f.q)}</dt>\n    <dd>${escapeHtml(f.a)}</dd>`).join('\n');
+
+  const faqSchema = faqs.length ? `
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+${faqs.map(f => `    { "@type": "Question", "name": ${JSON.stringify(f.q)}, "acceptedAnswer": { "@type": "Answer", "text": ${JSON.stringify(f.a)} } }`).join(',\n')}
+  ]
+}
+<\/script>` : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(titulo)}</title>
+<meta name="description" content="${escapeHtml(descricao)}">
+<link rel="canonical" href="${dominio}/artigos/${slug}.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escapeHtml(titulo)}">
+<meta property="og:description" content="${escapeHtml(descricao)}">
+<meta property="og:url" content="${dominio}/artigos/${slug}.html">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": ${JSON.stringify(titulo)},
+  "description": ${JSON.stringify(descricao)},
+  "author": { "@type": "Organization", "name": "Rota Certa" },
+  "datePublished": "${hoje}",
+  "dateModified": "${hoje}"
+}
+<\/script>${faqSchema}
+</head>
+<body>
+<div class="trail-rule"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="../index.html" class="brand">Rota Certa<span class="dot">.</span><small>cursos &amp; carreira</small></a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">menu</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="../index.html">Início</a>
+      <a href="melhores-cursos-python-iniciantes-2026.html">Programação</a>
+      <a href="melhores-cursos-ingles-online-2026.html">Inglês</a>
+      <a href="../sobre.html">Sobre</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap breadcrumb">
+  <a href="../index.html">Início</a> / ${escapeHtml(categoria)} / ${escapeHtml(titulo)}
+</div>
+
+<header class="article-header">
+  <div class="wrap">
+    <span class="eyebrow">${escapeHtml(categoria)} · Atualizado em ${hoje}</span>
+    <h1>${escapeHtml(titulo)}</h1>
+    <div class="article-meta">
+      <span>${escapeHtml(tempoLeitura)}</span>
+      <span>Comparativo</span>
+    </div>
+  </div>
+</header>
+
+<main class="article-body">
+${paragraphsFromText(corpo)}
+${cursosHtml}
+${faqs.length ? `
+  <h2>Perguntas frequentes</h2>
+  <dl class="faq">
+${faqDl}
+  </dl>` : ''}
+
+  <p class="disclosure">Este artigo pode conter links de afiliados. Se você comprar através deles, podemos receber uma comissão, sem custo extra para você. Isso não influencia nossa avaliação.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>Rota Certa</h4>
+        <p>Guias independentes de cursos de tecnologia e inglês, feitos para quem está começando do zero e não quer perder tempo nem dinheiro.</p>
+      </div>
+      <div>
+        <h4>Guias</h4>
+        <ul>
+          <li><a href="melhores-cursos-python-iniciantes-2026.html">Cursos de Python</a></li>
+          <li><a href="melhores-cursos-ingles-online-2026.html">Cursos de inglês</a></li>
+          <li><a href="vale-a-pena-curso-programacao.html">Vale a pena?</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <ul>
+          <li><a href="../sobre.html">Sobre o Rota Certa</a></li>
+          <li><a href="../sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Rota Certa. Todos os direitos reservados.</span>
+      <span>Este site pode conter links de afiliados sem custo extra para você.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const t = document.getElementById('navToggle');
+  const n = document.getElementById('mainNav');
+  if (t) t.addEventListener('click', () => {
+    const open = n.classList.toggle('open');
+    t.setAttribute('aria-expanded', open);
+  });
+<\/script>
+</body>
+</html>`;
+
+  const cardSnippet = `<article class="card">
+  <span class="tag">${escapeHtml(categoria)}</span>
+  <h3><a href="artigos/${slug}.html">${escapeHtml(titulo)}</a></h3>
+  <p>${escapeHtml(descricao)}</p>
+  <a href="artigos/${slug}.html" class="read-more">Ler guia completo</a>
+</article>`;
+
+  const sitemapSnippet = `<url>
+  <loc>${dominio}/artigos/${slug}.html</loc>
+  <lastmod>${hoje}</lastmod>
+  <changefreq>monthly</changefreq>
+  <priority>0.7</priority>
+</url>`;
+
+  document.getElementById('output').value = html;
+  document.getElementById('cardSnippet').value = cardSnippet;
+  document.getElementById('sitemapSnippet').value = sitemapSnippet;
+  document.getElementById('resultBlock').style.display = 'block';
+  document.getElementById('resultBlock').scrollIntoView({ behavior: 'smooth' });
+
+  document.getElementById('downloadHtml').onclick = () => {
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug || 'artigo'}.html`;
+    a.click();
+  };
+});
+
+function wireCopy(btnId, targetId) {
+  document.getElementById(btnId).onclick = () => {
+    const el = document.getElementById(targetId);
+    el.select();
+    document.execCommand('copy');
+    const status = document.getElementById('statusMsg');
+    status.textContent = 'Copiado ✓';
+    setTimeout(() => status.textContent = '', 1800);
+  };
+}
+wireCopy('copyHtml', 'output');
+wireCopy('copyCard', 'cardSnippet');
+wireCopy('copySitemap', 'sitemapSnippet');
+
+document.getElementById('clearBtn').onclick = () => {
+  document.getElementById('articleForm').reset();
+  cursosContainer.innerHTML = '';
+  faqContainer.innerHTML = '';
+  addCurso(); addCurso();
+  addFaq(); addFaq();
+  document.getElementById('resultBlock').style.display = 'none';
+};
+</script>
+</body>
+</html>
